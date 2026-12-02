@@ -202,7 +202,7 @@ const About: React.FC = () => {
                 'Your AI can build, reskin and animate full scenes',
                 'Custom skills that teach your AI to build scenes your way',
                 'Local AI image models that run on your own computer',
-                'Free to use; built-in AI Chat with credits',
+                'Free and open source; built-in AI Chat with credits',
               ],
             },
             {

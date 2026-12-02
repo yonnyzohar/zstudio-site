@@ -11,7 +11,7 @@ import {
 } from './api';
 import type { CreditPack } from './api';
 
-// zStudio has no plans. The dashboard manages the account and
+// zStudio is open source with no plans. The dashboard manages the account and
 // AI credits, which pay for zStudio Cloud (in-app AI chat and cloud image models).
 const Dashboard: React.FC = () => {
   const { isLoggedIn, logout, userEmail } = useAuth();
@@ -119,7 +119,7 @@ const Dashboard: React.FC = () => {
             <div className="buy-credits-section">
               <h2>Buy More Credits</h2>
               <p className="buy-credits-desc">
-                Credits pay for zStudio Cloud: the in-app AI chat and cloud image models. Everything else in zStudio is free. Credit cost varies by model.
+                Credits pay for zStudio Cloud: the in-app AI chat and cloud image models. Everything else in zStudio is free and open source. Credit cost varies by model.
               </p>
               <div className="credit-packs">
                 {packs.map(pack => (

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SEO from './SEO';
@@ -6,8 +7,9 @@ import type { CreditPack } from './api';
 import { useAuth } from './AuthContext';
 import AICosts from './AICosts';
 import CreditPrices from './CreditPrices';
+import { EDITOR_REPO_URL } from './site';
 
-// zStudio has no plans. The only thing for sale is AI credits,
+// zStudio is open source with no plans. The only thing for sale is AI credits,
 // which pay for zStudio Cloud (in-app AI chat and cloud image models).
 const FREE_FEATURES = [
   'The full scene editor: hierarchy, templates, anchors, portrait & landscape',
@@ -52,12 +54,12 @@ const Pricing: React.FC = () => {
     <div className="container">
       <SEO
         title="Pricing – zStudio"
-        description="zStudio is free to download and use. Pay only for optional cloud AI with credits that never expire."
+        description="zStudio is free and open source. Pay only for optional cloud AI with credits that never expire."
         canonical="/pricing"
       />
 
       <div className="pricing-hero">
-        <h1>Free to download and use</h1>
+        <h1>Free and open source</h1>
         <p className="pricing-subtitle">
           Everything in zStudio is free. You only pay if you want zStudio Cloud: the built-in AI Chat and cloud image models, paid for with credits.
         </p>
@@ -66,7 +68,8 @@ const Pricing: React.FC = () => {
       <div className="pricing-credits-section">
         <h2 className="pricing-credits-title">Free for everyone</h2>
         <p className="pricing-credits-subtitle">
-          No account, no plan, no watermark.
+          No account, no plan, no watermark. The source code is on{' '}
+          <a href={EDITOR_REPO_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#14b8a6' }}>GitHub</a> under the AGPL-3.0.
         </p>
         <ul className="pricing-free-list" style={{ maxWidth: 640, margin: '1rem auto', lineHeight: 1.9 }}>
           {FREE_FEATURES.map(f => <li key={f}>✓ {f}</li>)}
@@ -125,6 +128,15 @@ const Pricing: React.FC = () => {
         )}
       </div>
 
+      <div className="pricing-credits-section">
+        <h2 className="pricing-credits-title">Using zStudio in a closed-source product?</h2>
+        <p className="pricing-credits-subtitle">
+          The AGPL-3.0 requires you to share your changes if you distribute a modified zStudio or offer it over a network.
+          If that doesn't work for your company, a{' '}
+          <Link to="/licensing" style={{ color: '#14b8a6' }}>commercial licence</Link>{' '}
+          is available, with optional support and custom development. <Link to="/licensing#licensing-contact" style={{ color: '#14b8a6' }}>Ask about one</Link>.
+        </p>
+      </div>
     </div>
   );
 };

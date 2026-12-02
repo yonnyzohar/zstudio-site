@@ -40,7 +40,7 @@ const AI: React.FC = () => {
     <div className="container ai-page">
       <SEO
         title="AI Game Scene Automation – MCP Server, Skills & Local Image Models"
-        description="Let your AI build Pixi.js and Phaser game scenes in zStudio. Built-in MCP server, custom skills and local AI image models, free to use."
+        description="Let your AI build Pixi.js and Phaser game scenes in zStudio. Built-in MCP server, custom skills and local AI image models, free and open source."
         canonical="/ai"
       />
 
