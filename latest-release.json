@@ -1,7 +1,7 @@
 {
-  "version": "2.7.2",
-  "windows": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.2/zStudio-latest.exe",
-  "windowsVersion": "2.7.2",
-  "mac": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.2/zStudio-latest.dmg",
-  "linux": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.2/zStudio-latest.AppImage"
+  "version": "2.7.3",
+  "windows": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.3/zStudio-latest.exe",
+  "windowsVersion": "2.7.3",
+  "mac": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.3/zStudio-latest.dmg",
+  "linux": "https://github.com/yonnyzohar/zstudio-site/releases/download/v2.7.3/zStudio-latest.AppImage"
 }
