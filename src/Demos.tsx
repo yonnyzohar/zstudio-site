@@ -47,7 +47,7 @@ const demos: Demo[] = [
   },
   {
     title: 'Scene Viewer',
-    description: 'Exported zStudio scenes loaded at runtime with zImporter, with their timelines playing: two animated characters and eight inventory screens in different styles. Switch scenes from the menu in the top-left corner.',
+    description: 'Exported zStudio scenes loaded at runtime with zImporter, with their timelines playing: two animated characters and seven inventory screens in different styles. Switch scenes from the menu in the top-left corner.',
     icon: '🎬',
     extraLinks: [
       { label: 'Scene files on GitHub ↗', url: 'https://github.com/zStudiosLTD/zStuidioAssetsExample' },
