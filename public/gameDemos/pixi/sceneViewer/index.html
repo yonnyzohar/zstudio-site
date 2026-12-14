@@ -35,20 +35,20 @@
 
 <body>
     <select id="game-selector" onchange="navigateTo(this.value)">
-        <option value="./assets/robot/">Robot crew</option>
-        <option value="./assets/man/">Acrobat</option>
-        <option value="./assets/inventory/">Classic inventory</option>
-        <option value="./assets/inventory-02-foozle-merchant/">Merchant's ledger</option>
-        <option value="./assets/inventory-04-thiff-scifi/">Neon sci-fi</option>
-        <option value="./assets/inventory-07-collection-angular/">Armoury</option>
-        <option value="./assets/inventory-12-kenney-adventure-hex/">Adventurer's satchel</option>
-        <option value="./assets/inventory-14-exe-equipment-shop/">Equipment shop</option>
-        <option value="./assets/inventory-15-rpg-icons-showcase/">Treasure vault</option>
+        <option value="./assets/robot-crew/">Robot crew</option>
+        <option value="./assets/acrobat/">Acrobat</option>
+        <option value="./assets/classic-inventory/">Classic inventory</option>
+        <option value="./assets/merchants-ledger/">Merchant's ledger</option>
+        <option value="./assets/neon-sci-fi/">Neon sci-fi</option>
+        <option value="./assets/armoury/">Armoury</option>
+        <option value="./assets/adventurers-satchel/">Adventurer's satchel</option>
+        <option value="./assets/equipment-shop/">Equipment shop</option>
+        <option value="./assets/treasure-vault/">Treasure vault</option>
     </select>
     <script>
         (function () {
             var path = new URLSearchParams(window.location.search).get('path');
-            var defaultPath = './assets/robot/';
+            var defaultPath = './assets/robot-crew/';
             
             if (path) {
                 document.getElementById('game-selector').value = path;
