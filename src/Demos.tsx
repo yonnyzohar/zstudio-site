@@ -1,9 +1,11 @@
 import React, { useState, useRef } from 'react';
 import SEO from './SEO';
+import { CONTACT_EMAIL, DISCORD_URL } from './site';
 
 interface DemoVersion {
   label: string;
   url: string;
+  repo: string;
 }
 
 interface Demo {
@@ -11,6 +13,8 @@ interface Demo {
   description: string;
   icon: string;
   versions: DemoVersion[];
+  /** Extra links shown under the source-code buttons, e.g. the scene files. */
+  extraLinks?: { label: string; url: string }[];
 }
 
 const demos: Demo[] = [
@@ -19,8 +23,8 @@ const demos: Demo[] = [
     description: 'An interactive storybook experience built with zStudio. Follow the touching story of a new mother through beautifully animated scenes.',
     icon: '📖',
     versions: [
-      { label: 'Pixi.js', url: '/gameDemos/pixi/aNewMother/index.html' },
-      { label: 'Phaser', url: '/gameDemos/phaser/aNewMother/index.html' },
+      { label: 'Pixi.js', url: '/gameDemos/pixi/aNewMother/index.html', repo: 'https://github.com/yonnyzohar/aNewMother_pixi7' },
+      { label: 'Phaser', url: '/gameDemos/phaser/aNewMother/index.html', repo: 'https://github.com/yonnyzohar/aNewMother_phaser' },
     ],
   },
   {
@@ -28,8 +32,8 @@ const demos: Demo[] = [
     description: 'A fully-featured slot machine demo built with zStudio. Play a classic Wild West themed slot machine with multiple reels, animations, and win logic.',
     icon: '🎰',
     versions: [
-      { label: 'Pixi.js', url: '/gameDemos/pixi/slotMachine/index.html' },
-      { label: 'Phaser', url: '/gameDemos/phaser/slotMachine/index.html' },
+      { label: 'Pixi.js', url: '/gameDemos/pixi/slotMachine/index.html', repo: 'https://github.com/yonnyzohar/slotMatchine' },
+      { label: 'Phaser', url: '/gameDemos/phaser/slotMachine/index.html', repo: 'https://github.com/yonnyzohar/slotMachine_phaser' },
     ],
   },
   {
@@ -37,8 +41,20 @@ const demos: Demo[] = [
     description: 'An action-packed space shooter demo built with zStudio. Pilot your ship, dodge enemies, and blast your way through waves of alien invaders.',
     icon: '🚀',
     versions: [
-      { label: 'Pixi.js', url: '/gameDemos/pixi/spaceShooter/index.html' },
-      { label: 'Phaser', url: '/gameDemos/phaser/spaceShooter/index.html' },
+      { label: 'Pixi.js', url: '/gameDemos/pixi/spaceShooter/index.html', repo: 'https://github.com/zStudiosLTD/zImporter_PIXI_spaceShooter' },
+      { label: 'Phaser', url: '/gameDemos/phaser/spaceShooter/index.html', repo: 'https://github.com/yonnyzohar/zImporter_Phaser_spaceShooter' },
+    ],
+  },
+  {
+    title: 'Scene Viewer',
+    description: 'Exported zStudio scenes loaded at runtime with zImporter, with their timelines playing: two animated characters and eight inventory screens in different styles. Switch scenes from the menu in the top-left corner.',
+    icon: '🎬',
+    extraLinks: [
+      { label: 'Scene files on GitHub ↗', url: 'https://github.com/zStudiosLTD/zStuidioAssetsExample' },
+    ],
+    versions: [
+      { label: 'Pixi.js', url: '/gameDemos/pixi/sceneViewer/index.html', repo: 'https://github.com/zStudiosLTD/zImporter_PIXI_Example' },
+      { label: 'Phaser', url: '/gameDemos/phaser/sceneViewer/index.html', repo: 'https://github.com/zStudiosLTD/zImporter_Phaser_Example' },
     ],
   },
 ];
@@ -105,10 +121,54 @@ const Demos: React.FC = () => {
                         </button>
                       ))}
                     </div>
+                    <span className="demo-versions-label demo-source-label">Source code:</span>
+                    <div className="demo-version-buttons">
+                      {demo.versions.map((version) => (
+                        <a
+                          key={version.label}
+                          className="demo-source-btn"
+                          href={version.repo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {version.label} on GitHub ↗
+                        </a>
+                      ))}
+                      {demo.extraLinks?.map((link) => (
+                        <a
+                          key={link.url}
+                          className="demo-source-btn"
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className="demos-submit">
+          <h2>Made something with zStudio?</h2>
+          <p>
+            We'd love to feature it here. Send us a link to a playable build, and to the source code if you're
+            happy to share it, and we'll add it to this page.
+          </p>
+          <div className="demos-submit-actions">
+            <a
+              className="demo-version-btn"
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('zStudio demo submission')}`}
+            >
+              Email {CONTACT_EMAIL}
+            </a>
+            <a className="demo-source-btn" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              Post it in #showcase on Discord ↗
+            </a>
           </div>
         </div>
       </div>

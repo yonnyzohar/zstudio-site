@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zImporter Example</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: black;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Style the button to stay on top */
+        button {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 10;
+        }
+    </style>
+
+</head>
+
+<body>
+    <select id="game-selector" onchange="navigateTo(this.value)">
+        <option value="./assets/robot/">robot</option>
+        <option value="./assets/man/">man</option>
+        <option value="./assets/inventory/">inventory</option>
+        <option value="./assets/inventory-02-foozle-merchant/">inventory-02-foozle-merchant</option>
+        <option value="./assets/inventory-04-thiff-scifi/">inventory-04-thiff-scifi</option>
+        <option value="./assets/inventory-07-collection-angular/">inventory-07-collection-angular</option>
+        <option value="./assets/inventory-10-ion-compact/">inventory-10-ion-compact</option>
+        <option value="./assets/inventory-12-kenney-adventure-hex/">inventory-12-kenney-adventure-hex</option>
+        <option value="./assets/inventory-14-exe-equipment-shop/">inventory-14-exe-equipment-shop</option>
+        <option value="./assets/inventory-15-rpg-icons-showcase/">inventory-15-rpg-icons-showcase</option>
+    </select>
+    <script>
+        (function () {
+            var path = new URLSearchParams(window.location.search).get('path');
+            var defaultPath = './assets/robot/';
+            
+            if (path) {
+                document.getElementById('game-selector').value = path;
+            } else {
+                // Set default selection and navigate to it
+                navigateTo(defaultPath);
+            }
+        })();
+
+        function navigateTo(path) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('path', path);
+            window.location.href = url.toString();
+        }
+
+    </script>
+    <script src="bundle.js"></script>
+
+    <!-- This is a comment 
+    <button onclick="toggleFullscreen()">Go Fullscreen</button>
+
+    <script>
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error attempting fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+    </script>
+    -->
+</body>
+
+</html>
