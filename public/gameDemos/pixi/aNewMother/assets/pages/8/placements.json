@@ -26093,7 +26093,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26135,7 +26136,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26177,7 +26179,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26219,7 +26222,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26261,7 +26265,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26303,7 +26308,8 @@
             "rotation": -0.08,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -26345,7 +26351,8 @@
             "rotation": 0,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",

@@ -4553,7 +4553,8 @@
             "skewX": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",
@@ -4666,7 +4667,8 @@
             "alpha": 1,
             "isAnchored": false
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -4708,7 +4710,8 @@
             "alpha": 0,
             "isAnchored": false
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",

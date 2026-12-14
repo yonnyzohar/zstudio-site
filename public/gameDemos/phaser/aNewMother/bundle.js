@@ -253950,6 +253950,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AboutScreen = void 0;
 const zimporter_phaser_1 = __webpack_require__(/*! zimporter-phaser */ "./node_modules/zimporter-phaser/dist/index.js");
 const GlobalData_1 = __webpack_require__(/*! ./GlobalData */ "./src/GlobalData.ts");
+const sceneUtils_1 = __webpack_require__(/*! ./sceneUtils */ "./src/sceneUtils.ts");
 class AboutScreen {
     constructor(phaserScene, onClose) {
         this.phaserScene = phaserScene;
@@ -253978,7 +253979,7 @@ class AboutScreen {
         const xBtn = this.scene.sceneStage.get('xButton');
         xBtn === null || xBtn === void 0 ? void 0 : xBtn.removeCallback();
         GlobalData_1.GlobalData.playUiSound('xClose.mp3');
-        zimporter_phaser_1.ZSceneStack.pop();
+        (0, sceneUtils_1.removeFromSceneStack)(this.scene);
         if (this.scene.sceneStage.parentContainer) {
             this.scene.sceneStage.parentContainer.remove(this.scene.sceneStage);
         }
@@ -254549,7 +254550,7 @@ class BookController {
             this.currentPagePath = null;
         }
         if (this.blockScene) {
-            zimporter_phaser_1.ZSceneStack.pop();
+            (0, sceneUtils_1.removeFromSceneStack)(this.blockScene);
             if (this.blockScene.sceneStage.parentContainer) {
                 this.blockScene.sceneStage.parentContainer.remove(this.blockScene.sceneStage);
             }
@@ -254664,8 +254665,7 @@ class Game extends phaser_1.default.Scene {
             // Show preloader on top of the menu — disables all menu buttons.
             const preloader = new Preloader_1.Preloader(this);
             preloader.show();
-            // Pop the menu from the resize stack before About pushes itself on top.
-            zimporter_phaser_1.ZSceneStack.pop();
+            // The menu removes itself from ZSceneStack in destroy().
             const about = new AboutScreen_1.AboutScreen(this, () => this._showMenu());
             yield about.load(); // about is added to scene on top of menu + preloader
             menuToDestroy === null || menuToDestroy === void 0 ? void 0 : menuToDestroy.destroy(); // menu is hidden behind about — safe to destroy
@@ -254688,8 +254688,7 @@ class Game extends phaser_1.default.Scene {
             // book.load() keeps everything offscreen until the first page is ready,
             // so the menu stays fully visible throughout.
             yield book.load(preloadedScene);
-            // Book is fully ready — now pop the menu and swap.
-            zimporter_phaser_1.ZSceneStack.pop();
+            // Book is fully ready — now swap. menu.destroy() also removes it from ZSceneStack.
             menuToDestroy === null || menuToDestroy === void 0 ? void 0 : menuToDestroy.destroy();
         });
     }
@@ -254831,6 +254830,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MainMenu = void 0;
 const zimporter_phaser_1 = __webpack_require__(/*! zimporter-phaser */ "./node_modules/zimporter-phaser/dist/index.js");
 const GlobalData_1 = __webpack_require__(/*! ./GlobalData */ "./src/GlobalData.ts");
+const sceneUtils_1 = __webpack_require__(/*! ./sceneUtils */ "./src/sceneUtils.ts");
 const LoadingBar_1 = __webpack_require__(/*! ./LoadingBar */ "./src/LoadingBar.ts");
 const StoryLoader_1 = __webpack_require__(/*! ./StoryLoader */ "./src/StoryLoader.ts");
 class MainMenu {
@@ -254876,7 +254876,7 @@ class MainMenu {
         aboutBtn === null || aboutBtn === void 0 ? void 0 : aboutBtn.setCallback(() => { GlobalData_1.GlobalData.playUiSound('MenuButton.mp3'); this.onAbout(); });
         const otherLang = GlobalData_1.GlobalData.currentLang === 'eng' ? 'HEB' : 'ENG';
         const langBTN = ss.get('langBTN');
-        (_j = langBTN === null || langBTN === void 0 ? void 0 : langBTN.setVisible) === null || _j === void 0 ? void 0 : _j.call(langBTN, false);
+        (_j = langBTN === null || langBTN === void 0 ? void 0 : langBTN.setVisible) === null || _j === void 0 ? void 0 : _j.call(langBTN, false); // Hidden until translations are ready.
         /*
         langBTN?.setLabel?.(otherLang);
         langBTN?.setCallback(() => {
@@ -254892,6 +254892,7 @@ class MainMenu {
         playBtn === null || playBtn === void 0 ? void 0 : playBtn.removeCallback();
         const aboutBtn = this.scene.sceneStage.get('aboutBTN');
         aboutBtn === null || aboutBtn === void 0 ? void 0 : aboutBtn.removeCallback();
+        (0, sceneUtils_1.removeFromSceneStack)(this.scene);
         if (this.scene.sceneStage.parentContainer) {
             this.scene.sceneStage.parentContainer.remove(this.scene.sceneStage);
         }
@@ -255218,7 +255219,7 @@ window.addEventListener('resize', () => {
 /*!***************************!*\
   !*** ./src/sceneUtils.ts ***!
   \***************************/
-(__unused_webpack_module, exports) {
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
 
@@ -255236,6 +255237,8 @@ exports.safeDestroyScene = safeDestroyScene;
 exports.evictSceneImagesFromCache = evictSceneImagesFromCache;
 exports.destroyEvictedTextures = destroyEvictedTextures;
 exports.unloadSceneImages = unloadSceneImages;
+exports.removeFromSceneStack = removeFromSceneStack;
+const zimporter_phaser_1 = __webpack_require__(/*! zimporter-phaser */ "./node_modules/zimporter-phaser/dist/index.js");
 /**
  * Safely destroys a ZScene, suppressing any errors that may occur
  * during the destruction process.
@@ -255340,6 +255343,23 @@ function unloadSceneImages(assetBasePath, scene) {
         }
         catch (_) { /* non-fatal */ }
     });
+}
+/**
+ * Removes a specific scene from ZSceneStack.
+ *
+ * ZSceneStack.pop() only moves its top index and leaves popped scenes in the
+ * array, while ZSceneStack.resize() walks the whole array. Destroyed scenes
+ * therefore stay in the resize loop, and the first one that throws stops every
+ * scene below it from resizing (e.g. the main menu after returning from the
+ * book). This drops stale entries above `top` and removes `scene` by identity,
+ * so it is safe whatever order scenes were pushed in.
+ */
+function removeFromSceneStack(scene) {
+    const S = zimporter_phaser_1.ZSceneStack;
+    const live = S.stack.slice(0, S.top).filter(s => s && s !== scene);
+    S.stack = live;
+    S.top = live.length;
+    S.stackSize = live.length;
 }
 
 
@@ -255963,12 +255983,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! phaser */ "./node_modules/phaser/dist/phaser.js");
 /* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(phaser__WEBPACK_IMPORTED_MODULE_0__);
 
+/** Copies stored transforms so instances of the same template never share them. */
+const cloneOrientation = (data) => data && ({
+    ...data,
+    ...(data.anchorPercentage ? { anchorPercentage: { ...data.anchorPercentage } } : {}),
+});
 class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObjects).Container {
     portrait;
     landscape;
     currentTransform;
     resizeable = true;
     name = "";
+    /** Screen size from the latest ZScene.resize; scene.scale only catches up after the window's resize event. */
+    static screenWidth;
+    static screenHeight;
     _fitToScreen = false;
     emitter;
     particleSystems = [];
@@ -255978,9 +256006,63 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
     fixedBoxSize;
     _props;
     graphics;
+    _maskSiblingName;
+    _maskGraphics;
+    _flashSkewX;
+    _flashSkewY;
+    childSpineData;
+    setChilSpineData(data) {
+        this.childSpineData = data;
+    }
+    getChildSpineData() {
+        return this.childSpineData;
+    }
     constructor(scene, x = 0, y = 0, children) {
         super(scene, x, y, children);
         scene.add.existing(this);
+        // Patch localTransform to support Flash-style skew.
+        // Phaser's Container renderer calls either applyITRS (root level) or
+        // translate+rotate+scale (nested). We intercept both to inject skew.
+        const lt = this.localTransform;
+        const self = this;
+        const origApplyITRS = lt.applyITRS.bind(lt);
+        const origScale = lt.scale.bind(lt);
+        lt.applyITRS = function (x, y, rotation, scaleX, scaleY) {
+            origApplyITRS(x, y, rotation, scaleX, scaleY);
+            const flashSkewX = self._flashSkewX;
+            const flashSkewY = self._flashSkewY;
+            if (flashSkewX !== undefined || flashSkewY !== undefined) {
+                const skewX = flashSkewX ?? rotation;
+                const skewY = flashSkewY ?? rotation;
+                const m = lt.matrix;
+                m[0] = Math.cos(skewY) * scaleX;
+                m[1] = Math.sin(skewY) * scaleX;
+                m[2] = -Math.sin(skewX) * scaleY;
+                m[3] = Math.cos(skewX) * scaleY;
+            }
+            return lt;
+        };
+        lt.scale = function (sx, sy) {
+            origScale(sx, sy);
+            const flashSkewX = self._flashSkewX;
+            const flashSkewY = self._flashSkewY;
+            if ((flashSkewX !== undefined || flashSkewY !== undefined) && sx !== 0 && sy !== 0) {
+                const r = self.rotation;
+                const skewX = flashSkewX ?? r;
+                const skewY = flashSkewY ?? r;
+                const dry = r - skewY;
+                const drx = r - skewX;
+                const k_xy = sx / sy;
+                const k_yx = sy / sx;
+                const m = lt.matrix;
+                const A = m[0], B = m[1], C = m[2], D = m[3];
+                m[0] = A * Math.cos(dry) - C * k_xy * Math.sin(dry);
+                m[1] = B * Math.cos(dry) - D * k_xy * Math.sin(dry);
+                m[2] = A * k_yx * Math.sin(drx) + C * Math.cos(drx);
+                m[3] = B * k_yx * Math.sin(drx) + D * Math.cos(drx);
+            }
+            return lt;
+        };
     } /**/
     getChildByName(name) {
         return this.list.find(c => c.name === name) || null;
@@ -256108,8 +256190,8 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
         return null;
     }
     setInstanceData(data, orientation) {
-        this.portrait = data.portrait;
-        this.landscape = data.landscape;
+        this.portrait = cloneOrientation(data.portrait);
+        this.landscape = cloneOrientation(data.landscape);
         this.currentTransform = orientation === "portrait" ? this.portrait : this.landscape;
         this.applyTransform();
         this.name = data.instanceName || "";
@@ -256129,6 +256211,49 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
                 this.originalFontSize = fs !== undefined ? parseFloat(fs) : undefined;
             }
         }
+        //at this moment the sybling that is masking may not be created yet. so wait. yes it's a hack for now...
+        if (data.mask) {
+            this.addMask(data.mask, 0);
+        }
+        if (data.playOnStart) {
+            for (const child of this.list) {
+                if (child instanceof (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObjects).Sprite && child._animKey) {
+                    const animKey = child._animKey;
+                    const looping = data.looping ?? false;
+                    child.play({ key: animKey, repeat: looping ? -1 : 0 });
+                }
+            }
+        }
+    }
+    addMask(mskName, retry) {
+        if (retry >= 3)
+            return;
+        setTimeout(() => {
+            const sybling = this.parentContainer?.getByName(mskName);
+            if (sybling) {
+                this._maskSiblingName = mskName;
+                sybling.setVisible(false);
+                this.applyMask();
+            }
+            else {
+                this.addMask(mskName, retry + 1);
+            }
+        }, 50);
+    }
+    applyMask() {
+        if (!this._maskSiblingName || !this.parentContainer)
+            return;
+        const sybling = this.parentContainer.getByName(this._maskSiblingName);
+        if (!sybling)
+            return;
+        const bounds = sybling.getBounds();
+        if (!this._maskGraphics) {
+            this._maskGraphics = new (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObjects).Graphics(this.scene);
+            this.mask = this._maskGraphics.createGeometryMask();
+        }
+        this._maskGraphics.clear();
+        this._maskGraphics.fillStyle(0xffffff);
+        this._maskGraphics.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
     }
     setFixedBoxSize(value) {
         this.fixedBoxSize = value;
@@ -256156,9 +256281,9 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
         if (!this.resizeable)
             return;
         if (this.parentContainer) {
-            let currentFrame = this.parentContainer.currentFrame;
-            if (currentFrame !== undefined && currentFrame > 0) {
-                return; // do not apply transform if parent timeline is playing
+            const parentFrames = this.parentContainer._frames;
+            if (parentFrames != null && parentFrames[this.name] != null) {
+                return; // animated by parent timeline — gotoAndStop handles positioning
             }
         }
         let parentContainer = this.parentContainer;
@@ -256176,10 +256301,25 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
         this.rotation = this.currentTransform.rotation || 0;
         this.alpha = this.currentTransform.alpha ?? 1;
         this.setScale(this.currentTransform.scaleX || 1, this.currentTransform.scaleY || 1);
+        // Apply Flash-style skew. Store raw Flash skew values; the localTransform
+        // patch in the constructor converts them to the correct matrix each frame.
+        if (this.currentTransform.skewY !== undefined) {
+            this._flashSkewY = this.currentTransform.skewY;
+        }
+        else {
+            this._flashSkewY = undefined;
+        }
+        if (this.currentTransform.skewX !== undefined) {
+            this._flashSkewX = this.currentTransform.skewX;
+        }
+        else {
+            this._flashSkewX = undefined;
+        }
         // Handle pivot - Phaser Containers don't have pivot, so we adjust children positions
         // This mimics PIXI's pivot behavior
         this.setOrigin();
         this.applyAnchor();
+        this.applyMask();
         /*
         if (!this.graphics) {
             this.graphics = this.scene.add.graphics();
@@ -256227,11 +256367,40 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
         this.currentTransform = orientation === "portrait" ? this.portrait : this.landscape;
         this.applyTransform();
     }
+    computeContentBounds(container) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const child of container.list) {
+            const c = child;
+            const dw = c.displayWidth ?? c.width ?? 0;
+            const dh = c.displayHeight ?? c.height ?? 0;
+            if (dw === 0 && dh === 0) {
+                if (child instanceof (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObjects).Container) {
+                    const inner = this.computeContentBounds(child);
+                    if (isFinite(inner.minX)) {
+                        const sx = c.scaleX ?? 1;
+                        const sy = c.scaleY ?? 1;
+                        minX = Math.min(minX, c.x + inner.minX * sx);
+                        minY = Math.min(minY, c.y + inner.minY * sy);
+                        maxX = Math.max(maxX, c.x + inner.maxX * sx);
+                        maxY = Math.max(maxY, c.y + inner.maxY * sy);
+                    }
+                }
+                continue;
+            }
+            const ox = (c.originX ?? 0) * dw;
+            const oy = (c.originY ?? 0) * dh;
+            minX = Math.min(minX, c.x - ox);
+            minY = Math.min(minY, c.y - oy);
+            maxX = Math.max(maxX, c.x - ox + dw);
+            maxY = Math.max(maxY, c.y - oy + dh);
+        }
+        return { minX, minY, maxX, maxY };
+    }
     executeFitToScreen() {
         if (this.list.length === 0)
             return;
-        const screenWidth = this.scene.scale.width;
-        const screenHeight = this.scene.scale.height;
+        const screenWidth = ZContainer.screenWidth ?? this.scene.scale.width;
+        const screenHeight = ZContainer.screenHeight ?? this.scene.scale.height;
         // Helper: convert a world-space point to parent-local coords
         const parentMat = this.parentContainer
             ? this.parentContainer.getWorldTransformMatrix()
@@ -256254,24 +256423,9 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
             firstChild.height = localScreenH;
             return;
         }
-        // Compute content bounds directly from children's local properties,
-        // avoiding getBounds() which requires up-to-date world transforms.
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        for (const child of this.list) {
-            const c = child;
-            const dw = c.displayWidth ?? c.width ?? 0;
-            const dh = c.displayHeight ?? c.height ?? 0;
-            if (dw === 0 && dh === 0)
-                continue;
-            const ox = (c.originX ?? 0) * dw;
-            const oy = (c.originY ?? 0) * dh;
-            const cx = (c.x ?? 0) - ox;
-            const cy = (c.y ?? 0) - oy;
-            minX = Math.min(minX, cx);
-            minY = Math.min(minY, cy);
-            maxX = Math.max(maxX, cx + dw);
-            maxY = Math.max(maxY, cy + dh);
-        }
+        // Compute content bounds in this container's local space, recursing into
+        // sub-containers that have no intrinsic size (e.g. ZContainers).
+        const { minX, minY, maxX, maxY } = this.computeContentBounds(this);
         if (!isFinite(minX) || !isFinite(minY))
             return;
         const localContentW = maxX - minX;
@@ -256373,8 +256527,8 @@ class ZContainer extends (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObje
         if (this.currentTransform && this.currentTransform.isAnchored && this.parentContainer) {
             let xPer = this.currentTransform.anchorPercentage?.x ?? 0;
             let yPer = this.currentTransform.anchorPercentage?.y ?? 0;
-            let x = xPer * this.scene.scale.width;
-            let y = yPer * this.scene.scale.height;
+            let x = xPer * (ZContainer.screenWidth ?? this.scene.scale.width);
+            let y = yPer * (ZContainer.screenHeight ?? this.scene.scale.height);
             // x, y are already in world/screen space — convert directly to parent-local space
             const mat = this.parentContainer.getWorldTransformMatrix();
             const inv = new (phaser__WEBPACK_IMPORTED_MODULE_0___default().GameObjects).Components.TransformMatrix();
@@ -256543,28 +256697,47 @@ __webpack_require__.r(__webpack_exports__);
 class ZCuePointsManager {
     //static class where you can add a listener to a cue point with a callback function
     static cuePoints = new Map();
+    /**
+     * Registers a callback to be invoked whenever the named cue point is triggered.
+     * Multiple callbacks can be registered for the same cue point.
+     * @param cuePoint - The name of the cue point to listen for.
+     * @param callback - The function to call when the cue point fires.
+     */
     static addCuePointListener(cuePoint, callback) {
         if (!this.cuePoints.has(cuePoint)) {
             this.cuePoints.set(cuePoint, []);
         }
         this.cuePoints.get(cuePoint)?.push(callback);
     }
+    /**
+     * Removes a previously registered callback for the named cue point.
+     * If the callback is not found, the call is a no-op.
+     * @param cuePoint - The name of the cue point.
+     * @param callback - The exact function reference that was passed to `addCuePointListener`.
+     */
     static removeCuePointListener(cuePoint, callback) {
         if (this.cuePoints.has(cuePoint)) {
             const callbacks = this.cuePoints.get(cuePoint);
             if (callbacks) {
-                const index = callbacks.indexOf(callback);
-                if (index !== -1) {
-                    callbacks.splice(index, 1);
+                for (let i = callbacks.length - 1; i >= 0; i--) {
+                    if (callbacks[i] === callback) {
+                        callbacks.splice(i, 1);
+                    }
                 }
             }
         }
     }
+    /**
+     * Fires all callbacks registered for the named cue point, forwarding any
+     * extra arguments (e.g. the originating `ZTimeline`) to each one.
+     * @param cuePoint - The name of the cue point to trigger.
+     * @param args - Additional arguments forwarded to every registered callback.
+     */
     static triggerCuePoint(cuePoint, ...args) {
         if (this.cuePoints.has(cuePoint)) {
             const callbacks = this.cuePoints.get(cuePoint);
             if (callbacks) {
-                for (const callback of callbacks) {
+                for (const callback of [...callbacks]) {
                     callback(...args);
                 }
             }
@@ -256691,17 +256864,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ZScene: () => (/* binding */ ZScene)
 /* harmony export */ });
-/* harmony import */ var _ZContainer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ZContainer */ "./node_modules/zimporter-phaser/dist/ZContainer.js");
-/* harmony import */ var _ZTimeline__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ZTimeline */ "./node_modules/zimporter-phaser/dist/ZTimeline.js");
-/* harmony import */ var _ZState__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ZState */ "./node_modules/zimporter-phaser/dist/ZState.js");
-/* harmony import */ var _ZButton__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ZButton */ "./node_modules/zimporter-phaser/dist/ZButton.js");
-/* harmony import */ var _ZToggle__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ZToggle */ "./node_modules/zimporter-phaser/dist/ZToggle.js");
-/* harmony import */ var _ZSlider__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./ZSlider */ "./node_modules/zimporter-phaser/dist/ZSlider.js");
-/* harmony import */ var _ZScroll__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./ZScroll */ "./node_modules/zimporter-phaser/dist/ZScroll.js");
-/* harmony import */ var _ZNineSlice__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./ZNineSlice */ "./node_modules/zimporter-phaser/dist/ZNineSlice.js");
-/* harmony import */ var _ZTextInput__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./ZTextInput */ "./node_modules/zimporter-phaser/dist/ZTextInput.js");
-/* harmony import */ var _ZSpine__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./ZSpine */ "./node_modules/zimporter-phaser/dist/ZSpine.js");
-/* harmony import */ var _ParticleConverter__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./ParticleConverter */ "./node_modules/zimporter-phaser/dist/ParticleConverter.js");
+/* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! phaser */ "./node_modules/phaser/dist/phaser.js");
+/* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(phaser__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _ZContainer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ZContainer */ "./node_modules/zimporter-phaser/dist/ZContainer.js");
+/* harmony import */ var _ZTimeline__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ZTimeline */ "./node_modules/zimporter-phaser/dist/ZTimeline.js");
+/* harmony import */ var _ZState__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ZState */ "./node_modules/zimporter-phaser/dist/ZState.js");
+/* harmony import */ var _ZButton__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ZButton */ "./node_modules/zimporter-phaser/dist/ZButton.js");
+/* harmony import */ var _ZToggle__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./ZToggle */ "./node_modules/zimporter-phaser/dist/ZToggle.js");
+/* harmony import */ var _ZSlider__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./ZSlider */ "./node_modules/zimporter-phaser/dist/ZSlider.js");
+/* harmony import */ var _ZScroll__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./ZScroll */ "./node_modules/zimporter-phaser/dist/ZScroll.js");
+/* harmony import */ var _ZNineSlice__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./ZNineSlice */ "./node_modules/zimporter-phaser/dist/ZNineSlice.js");
+/* harmony import */ var _ZTextInput__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./ZTextInput */ "./node_modules/zimporter-phaser/dist/ZTextInput.js");
+/* harmony import */ var _ZSpine__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./ZSpine */ "./node_modules/zimporter-phaser/dist/ZSpine.js");
+/* harmony import */ var _ParticleConverter__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./ParticleConverter */ "./node_modules/zimporter-phaser/dist/ParticleConverter.js");
+
 
 
 
@@ -256715,19 +256891,20 @@ __webpack_require__.r(__webpack_exports__);
 
 class ZScene {
     static assetTypes = new Map([
-        ["btn", _ZButton__WEBPACK_IMPORTED_MODULE_3__.ZButton],
-        ["asset", _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer],
-        ["state", _ZState__WEBPACK_IMPORTED_MODULE_2__.ZState],
-        ["toggle", _ZToggle__WEBPACK_IMPORTED_MODULE_4__.ZToggle],
-        ["slider", _ZSlider__WEBPACK_IMPORTED_MODULE_5__.ZSlider],
-        ["scrollBar", _ZScroll__WEBPACK_IMPORTED_MODULE_6__.ZScroll],
-        ["fullScreen", _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer],
-        ["animation", _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline]
+        ["btn", _ZButton__WEBPACK_IMPORTED_MODULE_4__.ZButton],
+        ["asset", _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer],
+        ["state", _ZState__WEBPACK_IMPORTED_MODULE_3__.ZState],
+        ["toggle", _ZToggle__WEBPACK_IMPORTED_MODULE_5__.ZToggle],
+        ["slider", _ZSlider__WEBPACK_IMPORTED_MODULE_6__.ZSlider],
+        ["scrollBar", _ZScroll__WEBPACK_IMPORTED_MODULE_7__.ZScroll],
+        ["fullScreen", _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer],
+        ["animation", _ZTimeline__WEBPACK_IMPORTED_MODULE_2__.ZTimeline]
     ]);
     assetBasePath = "";
     _sceneStage;
     data;
     scene;
+    _imageAliases = null;
     resizeMap = new Map();
     static Map = new Map();
     sceneId;
@@ -256745,19 +256922,24 @@ class ZScene {
      * Destroys the scene and its assets, freeing resources.
      */
     async destroy() {
-        // Remove all children from the stage
-        if (this._sceneStage) {
-            this._sceneStage.removeAll(true);
-            if (this._sceneStage.scene) {
-                this._sceneStage.scene.children.remove(this._sceneStage);
+        if (this.usesAtlas) {
+            // Atlas scene: remove the atlas texture
+            if (this.sceneName && this.phaserScene.textures.exists(this.sceneName)) {
+                this.phaserScene.textures.remove(this.sceneName);
             }
         }
-        // Remove textures if loaded
-        if (this.sceneName && this.phaserScene.textures.exists(this.sceneName)) {
-            this.phaserScene.textures.remove(this.sceneName);
+        else if (this._imageAliases) {
+            // Non-atlas scene: remove each individually loaded texture
+            for (const alias of this._imageAliases) {
+                if (this.phaserScene.textures.exists(alias)) {
+                    this.phaserScene.textures.remove(alias);
+                }
+            }
+            this._imageAliases = null;
         }
-        // Optionally clear bitmap fonts
-        // (Phaser does not provide a direct API to remove bitmap fonts, but you can clear cache if needed)
+        this.scene = undefined;
+        this._sceneStage.destroy();
+        this.resizeMap.clear();
     }
     /**
      * Loads a bitmap font from XML and creates a bitmap text object.
@@ -256832,13 +257014,18 @@ class ZScene {
     get sceneStage() {
         return this._sceneStage;
     }
-    setOrientation() {
-        // Use the Phaser scene's scale dimensions (actual game canvas) if available,
-        // falling back to window dimensions. Also consider the design resolution as a
-        // tiebreaker when width === height.
+    setOrientation(width, height) {
+        // Prefer an explicit size: the scale manager updates after the window resize
+        // event, so its dimensions can be stale. Otherwise use the Phaser scene's scale
+        // dimensions (actual game canvas) if available, falling back to window dimensions.
+        // Also consider the design resolution as a tiebreaker when width === height.
         let w;
         let h;
-        if (this.phaserScene?.scale) {
+        if (width !== undefined && height !== undefined) {
+            w = width;
+            h = height;
+        }
+        else if (this.phaserScene?.scale) {
             w = this.phaserScene.scale.width;
             h = this.phaserScene.scale.height;
         }
@@ -256918,7 +257105,9 @@ class ZScene {
     resize(width, height) {
         if (!this.data?.resolution)
             return;
-        this.setOrientation();
+        _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer.screenWidth = width;
+        _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer.screenHeight = height;
+        this.setOrientation(width, height);
         let baseWidth = this.data.resolution.x;
         let baseHeight = this.data.resolution.y;
         if (this.orientation === "portrait") {
@@ -256955,14 +257144,14 @@ class ZScene {
         }
         return baseHeight;
     }
-    async load(assetBasePath, _loadCompleteFnctn) {
-        this._sceneStage = new _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer(this.phaserScene); // Will be added to scene later
+    async load(assetBasePath, _loadCompleteFnctn, _updateLoadProgressFnctn) {
+        this._sceneStage = new _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer(this.phaserScene); // Will be added to scene later
         this.assetBasePath = assetBasePath;
         const placementsUrl = assetBasePath + "placements.json?rnd=" + Math.random();
         try {
             const response = await fetch(placementsUrl);
             const placementsObj = await response.json();
-            this.loadAssets(assetBasePath, placementsObj, _loadCompleteFnctn);
+            this.loadAssets(assetBasePath, placementsObj, _loadCompleteFnctn, _updateLoadProgressFnctn);
         }
         catch (err) {
             console.error("Failed to load placements:", err);
@@ -256973,8 +257162,9 @@ class ZScene {
      * @param assetBasePath - The base path for assets.
      * @param placemenisObj - The placements object describing the scene.
      * @param _loadCompleteFnctn - Callback function to invoke when loading is complete.
+     * @param _updateLoadProgressFnctn - Optional callback function to update load progress.
      */
-    async loadAssets(assetBasePath, placementsObj, _loadCompleteFnctn) {
+    async loadAssets(assetBasePath, placementsObj, _loadCompleteFnctn, _updateLoadProgressFnctn) {
         const isAtlas = placementsObj.atlas ?? true; // default to true for backward compatibility
         this.usesAtlas = !!isAtlas;
         if (isAtlas) {
@@ -256991,6 +257181,11 @@ class ZScene {
             this.phaserScene.load.once('loaderror', (file) => {
                 //console.error('Load error:', file.key, file.url, file.error);
             });
+            if (_updateLoadProgressFnctn) {
+                this.phaserScene.load.on('progress', (progress) => {
+                    _updateLoadProgressFnctn(progress);
+                });
+            }
             this.phaserScene.load.atlas(atlasKey, atlasImageUrl, atlasJsonUrl);
             this.phaserScene.load.once('complete', () => {
                 const texture = this.phaserScene.textures.get(atlasKey);
@@ -257011,8 +257206,15 @@ class ZScene {
             this.phaserScene.load.start();
             return;
         }
+        if (_updateLoadProgressFnctn) {
+            this.phaserScene.load.on('progress', (progress) => {
+                _updateLoadProgressFnctn(progress);
+            });
+        }
         // Non-atlas mode: load individual images derived from templates
         const images = this.createImagesObject(assetBasePath, placementsObj);
+        // Track aliases for proper cleanup on destroy
+        this._imageAliases = images.map(img => img.alias);
         images.forEach(img => {
             // Avoid duplicate keys
             if (!this.phaserScene.textures.exists(img.alias)) {
@@ -257063,7 +257265,7 @@ class ZScene {
         let mc;
         const frames = this.getChildrenFrames(tempName);
         if (Object.keys(frames).length > 0) {
-            mc = new _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline(this.phaserScene);
+            mc = new _ZTimeline__WEBPACK_IMPORTED_MODULE_2__.ZTimeline(this.phaserScene);
             this.createAsset(mc, baseNode);
             mc.setFrames(frames);
             if (this.data.cuePoints?.[tempName]) {
@@ -257072,7 +257274,7 @@ class ZScene {
             mc.gotoAndStop(0);
         }
         else {
-            const AssetClass = ZScene.getAssetType(baseNode.type) || _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer;
+            const AssetClass = ZScene.getAssetType(baseNode.type) || _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer;
             mc = new AssetClass(this.phaserScene);
             this.createAsset(mc, baseNode);
             mc.init();
@@ -257088,8 +257290,22 @@ class ZScene {
             for (const childNode of baseNode.children) {
                 const child = childNode;
                 const combinedName = child.instanceName + "_" + _templateName;
-                if (animTracks[combinedName])
+                if (animTracks[combinedName]) {
                     frames[child.instanceName] = animTracks[combinedName];
+                }
+                else {
+                    // Fallback: the template name may contain underscores, causing the
+                    // exporter (which splits on the last '_') to store the key with only
+                    // part of the template name as the suffix. Re-derive the correct key
+                    // by matching against all known template names.
+                    for (const knownTemplate of Object.keys(templates)) {
+                        const candidateKey = child.instanceName + "_" + knownTemplate;
+                        if (animTracks[candidateKey]) {
+                            frames[child.instanceName] = animTracks[candidateKey];
+                            break;
+                        }
+                    }
+                }
             }
         }
         return frames;
@@ -257102,8 +257318,16 @@ class ZScene {
             if (type === "inputField") {
                 try {
                     const inputData = childNode;
-                    const textInput = new _ZTextInput__WEBPACK_IMPORTED_MODULE_8__.ZTextInput(this.phaserScene, inputData);
+                    const textInput = new _ZTextInput__WEBPACK_IMPORTED_MODULE_9__.ZTextInput(this.phaserScene, inputData);
                     textInput.setName(inputData.name);
+                    // Expose currentTransform so ZContainer.setOrigin() uses the first branch
+                    // (childTransform.x - parentPivot) instead of the _baseX fallback.
+                    // Both portrait and landscape use the same leaf x/y (no orientation data
+                    // on inputField nodes), so we point both at the same object.
+                    const leafTransform = { x: inputData.x ?? 0, y: inputData.y ?? 0, pivotX: 0, pivotY: 0, scaleX: 1, scaleY: 1 };
+                    textInput.currentTransform = leafTransform;
+                    textInput.portrait = leafTransform;
+                    textInput.landscape = leafTransform;
                     mc[inputData.name] = textInput;
                     mc.add(textInput);
                     this.applyFilters(childNode, textInput);
@@ -257280,13 +257504,55 @@ class ZScene {
                 mc[spriteNode.name] = asset;
                 this.applyFilters(childNode, asset);
             }
+            // Animated Sprite
+            if (type === "animatedSprite") {
+                const animData = childNode;
+                const _name = childNode.name;
+                // Build per-frame Phaser animation frame descriptors
+                const frameConfigs = animData.framePaths.map(fp => {
+                    if (this.usesAtlas) {
+                        return { key: this.sceneName, frame: fp };
+                    }
+                    return { key: this.assetBasePath + fp };
+                });
+                // Create a unique animation key for this sprite instance
+                const animKey = `zscene_${this.sceneId}_${_name}`;
+                if (!this.phaserScene.anims.exists(animKey)) {
+                    this.phaserScene.anims.create({
+                        key: animKey,
+                        frames: frameConfigs,
+                        frameRate: animData.fps || 24,
+                        repeat: (animData.looping ?? false) ? -1 : 0
+                    });
+                }
+                // Create sprite from first frame
+                const firstFp = animData.framePaths[0];
+                const firstKey = this.usesAtlas ? this.sceneName : (this.assetBasePath + firstFp);
+                const firstFrame = this.usesAtlas ? firstFp : undefined;
+                const sprite = firstFrame
+                    ? this.phaserScene.add.sprite(animData.x || 0, animData.y || 0, firstKey, firstFrame)
+                    : this.phaserScene.add.sprite(animData.x || 0, animData.y || 0, firstKey);
+                // Match PIXI.AnimatedSprite default anchor (0,0) — top-left origin
+                sprite.setOrigin(0, 0);
+                sprite.setName(_name);
+                sprite.currentTransform = { x: animData.x || 0, y: animData.y || 0 };
+                sprite._animKey = animKey;
+                sprite._animLooping = animData.looping ?? false;
+                mc[_name] = sprite;
+                mc.add(sprite);
+                this.applyFilters(childNode, sprite);
+                if (animData.playOnStart) {
+                    sprite.play({ key: animKey, repeat: (animData.looping ?? false) ? -1 : 0 });
+                }
+                continue;
+            }
             // 9-Slice
             if (type === "9slice") {
                 const nineSliceData = childNode;
                 const frameKey = nineSliceData.name.replace("_9S", "");
                 const textureKeyOrObj = this.usesAtlas ? this.sceneName : frameKey;
                 const frame = this.usesAtlas ? frameKey : undefined;
-                const nineSlice = new _ZNineSlice__WEBPACK_IMPORTED_MODULE_7__.ZNineSlice(this.phaserScene, 0, 0, textureKeyOrObj, frame, nineSliceData, this.orientation);
+                const nineSlice = new _ZNineSlice__WEBPACK_IMPORTED_MODULE_8__.ZNineSlice(this.phaserScene, 0, 0, textureKeyOrObj, frame, nineSliceData, this.orientation);
                 mc.add(nineSlice);
                 mc[nineSliceData.name] = nineSlice;
                 this.addToResizeMap(nineSlice);
@@ -257298,14 +257564,14 @@ class ZScene {
                     continue; //guides are not rendered
                 const frames = this.getChildrenFrames(childNode.name);
                 if (Object.keys(frames).length > 0) {
-                    asset = new _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline(this.phaserScene);
+                    asset = new _ZTimeline__WEBPACK_IMPORTED_MODULE_2__.ZTimeline(this.phaserScene);
                     asset.setFrames(frames);
                     if (this.data.cuePoints?.[childNode.name]) {
                         asset.setCuePoints(this.data.cuePoints[childNode.name]);
                     }
                 }
                 else {
-                    asset = new (ZScene.getAssetType(type) || _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer)(this.phaserScene);
+                    asset = new (ZScene.getAssetType(type) || _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer)(this.phaserScene);
                 }
                 asset.name = instanceData.instanceName;
                 if (!asset.name) {
@@ -257350,7 +257616,7 @@ class ZScene {
                             const key = textureKeys[0];
                             if (key && this.phaserScene.textures.exists(key)) {
                                 // Convert PIXI particles v5 config to Phaser format
-                                const phaserConfig = _ParticleConverter__WEBPACK_IMPORTED_MODULE_10__.ParticleConverter.pixiToPhaserConfig(pixiConfig);
+                                const phaserConfig = _ParticleConverter__WEBPACK_IMPORTED_MODULE_11__.ParticleConverter.pixiToPhaserConfig(pixiConfig);
                                 console.log("Creating particles with texture key:", key);
                                 console.log("Texture exists:", this.phaserScene.textures.exists(key));
                                 // Create particle system  
@@ -257388,12 +257654,20 @@ class ZScene {
                 let assetBasePath = this.assetBasePath;
                 if (!assetBasePath.endsWith("/"))
                     assetBasePath += "/";
-                const zSpine = new _ZSpine__WEBPACK_IMPORTED_MODULE_9__.ZSpine(this.phaserScene, spineData, assetBasePath);
+                const zSpine = new _ZSpine__WEBPACK_IMPORTED_MODULE_10__.ZSpine(this.phaserScene, spineData, assetBasePath);
                 zSpine.load((spineObj) => {
                     if (spineObj) {
+                        mc.setChilSpineData(spineData);
                         spineObj.setName(spineData.name || childNode.name);
                         mc.add(spineObj);
                         mc[childNode.name] = spineObj;
+                        // Handle slot attachments — spawn children and track their positions
+                        // against the corresponding spine slot's bone each frame.
+                        if (spineData.slotAttachments && spineData.slotAttachments.length > 0) {
+                            for (const attachment of spineData.slotAttachments) {
+                                this.addSpineSlotAttachment(attachment, spineObj, mc);
+                            }
+                        }
                         // Trigger a full resize so the spine (not in resizeMap itself) gets
                         // correctly positioned by its parent container's setOrigin() call.
                         // mc.applyTransform() alone is insufficient — it doesn't re-run the
@@ -257419,6 +257693,51 @@ class ZScene {
         }
     }
     /**
+     * Instantiates a ZContainer described by `assetData` and attaches it to a
+     * Spine slot, tracking the slot bone's world position each pre-render tick.
+     *
+     * In PIXI-Spine the equivalent is `spine.slotContainers[i].addChild(child)`.
+     * Phaser's spine plugin has no per-slot display containers, so instead we:
+     *  1. Spawn the child and add it to the same parent container as the spine.
+     *  2. Register a PRE_RENDER listener that reads `slot.bone.worldX/Y` (which
+     *     are in the skeleton's local space, aligned with the SpineGameObject's
+     *     position in its parent) and offsets the child by the instance data's
+     *     own initial position (set via `setInstanceData`).
+     *
+     * @param attachment - The slot attachment descriptor from `SpineData`.
+     * @param spineObj   - The Phaser `SpineGameObject` that owns the slot.
+     * @param parent     - The `ZContainer` that will hold the spawned child.
+     */
+    addSpineSlotAttachment(attachment, spineObj, parent) {
+        const instanceData = attachment.assetData;
+        const child = this.spawn(instanceData.name);
+        if (!child) {
+            console.warn(`ZScene: addSpineSlotAttachment — template "${instanceData.name}" not found`);
+            return;
+        }
+        child.name = instanceData.instanceName;
+        child.setInstanceData(instanceData, this.orientation);
+        parent.add(child);
+        // Spine's Y axis is flipped relative to Phaser/screen space. PIXI-Spine
+        // handles this via scale.y = -1 on the slot containers; we replicate that here.
+        child.scaleY *= -1;
+        // Capture the child's initial local offset (from setInstanceData) so we can
+        // keep it relative to the slot bone position rather than replacing it.
+        const offsetX = child.x;
+        const offsetY = child.y;
+        const syncPosition = () => {
+            const slot = spineObj.skeleton.findSlot(attachment.slotName);
+            if (!slot)
+                return;
+            const bone = slot.bone;
+            // bone.worldX/Y is in spine skeleton-local space; add the SpineGameObject's
+            // own position in the parent container to get parent-local coordinates.
+            child.x = spineObj.x + bone.worldX + offsetX;
+            child.y = spineObj.y + bone.worldY - offsetY;
+        };
+        this.phaserScene.events.on((phaser__WEBPACK_IMPORTED_MODULE_0___default().Scenes).Events.PRE_RENDER, syncPosition);
+    }
+    /**
      * Build a list of unique images to load when not using an atlas.
      * Mirrors the PIXI variant's behavior.
      */
@@ -257437,6 +257756,16 @@ class ZScene {
                         texName = texName.endsWith('_IMG') ? texName.slice(0, -4) : texName;
                         // SceneData SpriteData uses filePath for non-atlas images
                         images.push({ alias: texName, src: assetBasePath + sprite.filePath });
+                    }
+                }
+                if (child.type === 'animatedSprite') {
+                    const animData = child;
+                    for (const framePath of animData.framePaths) {
+                        if (!record[framePath]) {
+                            record[framePath] = true;
+                            const fullAlias = assetBasePath + framePath;
+                            images.push({ alias: fullAlias, src: fullAlias + `?t=${Date.now()}` });
+                        }
                     }
                 }
             }
@@ -257485,7 +257814,10 @@ class ZSceneStack {
         if (this.stackSize > 0) {
             this.top--;
             this.stackSize--;
-            return this.stack[this.top];
+            const scene = this.stack[this.top];
+            // Drop the slot so a popped scene no longer receives resize or spawn calls.
+            this.stack.length = this.top;
+            return scene;
         }
         return null;
     }
@@ -257615,6 +257947,9 @@ class ZScroll extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
         this.msk.fillStyle(0xffffff, 1);
         this.msk.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
         this.scrollContent.setMask(this.msk.createGeometryMask());
+        // Store the clip rect in Phaser world-space so ZTextInput descendants
+        // can apply a matching CSS clip-path to their DOM elements.
+        this._clipWorld = { tl: { x: tl.x, y: tl.y }, br: { x: br.x, y: br.y } };
         this.scrollContent.y = scy;
         this.beed.y = 0;
         this.addEventListeners();
@@ -257682,7 +258017,7 @@ class ZScroll extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
         if (!this.scrollingEnabled)
             return;
         this.scrollBarHeight = this.scrollBar.getBounds().height / this.getWorldScaleY();
-        this.beed.y -= dy * 0.5; // dy > 0 = scroll down → beed moves down
+        this.beed.y += dy * 0.5; // dy > 0 = scroll down → beed moves down
         this.clampAndSync();
     }
     /** Clamp beed to [0, scrollBarHeight - beedH] and sync scrollContent. All local space. */
@@ -257735,10 +258070,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! phaser */ "./node_modules/phaser/dist/phaser.js");
 /* harmony import */ var phaser__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(phaser__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _ZContainer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ZContainer */ "./node_modules/zimporter-phaser/dist/ZContainer.js");
+/* harmony import */ var _ZButton__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ZButton */ "./node_modules/zimporter-phaser/dist/ZButton.js");
+/* harmony import */ var _ZContainer__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ZContainer */ "./node_modules/zimporter-phaser/dist/ZContainer.js");
 
 
-class ZSlider extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
+
+class ZSlider extends _ZContainer__WEBPACK_IMPORTED_MODULE_2__.ZContainer {
     dragging = false;
     sliderWidth = 0;
     callback;
@@ -257768,6 +258105,10 @@ class ZSlider extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
         this.onDragBinded = this.onDrag.bind(this);
         // ZButton manages its own hit area via _hitAreaGraphics which forwards events;
         // calling setInteractive() on a zero-sized Container does nothing useful.
+        // A plain container handle needs the same hit area to receive pointer events.
+        if (!(this.handle instanceof _ZButton__WEBPACK_IMPORTED_MODULE_1__.ZButton)) {
+            (0,_ZButton__WEBPACK_IMPORTED_MODULE_1__.updateHitArea)(this.handle);
+        }
         this.handle.on('pointerdown', this.onDragStartBinded);
         this.handle.on('touchstart', this.onDragStartBinded);
     }
@@ -257932,7 +258273,7 @@ class ZSpine {
             }
             if (data.playOnStart?.value && data.playOnStart?.animation) {
                 try {
-                    spineObj.animationState.setAnimation(0, data.playOnStart.animation, true);
+                    spineObj.animationState.setAnimation(0, data.playOnStart.animation, data.playOnStart.loop);
                 }
                 catch (_) { /* animation may not exist */ }
             }
@@ -258193,14 +258534,16 @@ class ZState extends _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer {
             chosenChild = this.get("idle");
             if (!chosenChild && this.list.length > 0) {
                 chosenChild = this.list[0];
+                this.stopAllSpineAnims(chosenChild);
             }
         }
         if (this.list) {
             for (let i = 0; i < this.list.length; i++) {
                 let child = this.list[i];
                 child.visible = false;
-                if (child instanceof _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline) {
-                    child.stop();
+                if (child instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                    this.stopAllTimelines(child);
+                    this.stopAllSpineAnims(child);
                 }
             }
         }
@@ -258210,12 +258553,80 @@ class ZState extends _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer {
             if (chosenChild.parentContainer) {
                 chosenChild.parentContainer.bringToTop(chosenChild);
             }
-            if (chosenChild instanceof _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline) {
-                chosenChild.play();
+            if (chosenChild instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                this.playSpines(chosenChild);
+                this.playAllTimelines(chosenChild);
             }
             return chosenChild;
         }
         return null;
+    }
+    playAllTimelines(container) {
+        if (container instanceof _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline) {
+            let t = container;
+            if (t.playOnStart) {
+                t.gotoAndPlay(0);
+            }
+        }
+        else {
+            for (let i = 0; i < container.list.length; i++) {
+                let child = container.list[i];
+                if (child instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                    this.playAllTimelines(child);
+                }
+            }
+        }
+    }
+    stopAllTimelines(container) {
+        if (container instanceof _ZTimeline__WEBPACK_IMPORTED_MODULE_1__.ZTimeline) {
+            let t = container;
+            t.stop();
+        }
+        else {
+            for (let i = 0; i < container.list.length; i++) {
+                let child = container.list[i];
+                if (child instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                    this.stopAllTimelines(child);
+                }
+            }
+        }
+    }
+    playSpines(container) {
+        let spine = container.getSpine();
+        if (spine && spine.state) {
+            let spineData = container.getChildSpineData();
+            if (spineData.playOnStart && spineData.playOnStart.value) {
+                setTimeout(() => {
+                    spine.animationState.setAnimation(0, spineData.playOnStart.animation, spineData.playOnStart.loop);
+                }, 0);
+            }
+        }
+        else {
+            for (let i = 0; i < container.list.length; i++) {
+                let child = container.list[i];
+                if (child instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                    this.playSpines(child);
+                }
+            }
+        }
+    }
+    stopAllSpineAnims(container) {
+        let spine = container.getSpine();
+        if (spine && spine.state) {
+            spine.animationState.setEmptyAnimation(0, 0); // Sets empty (no animation) instantly
+            spine.animationState.clearTracks(); // Clears any animations after
+            spine.animationState.clearListeners(); // Optional: clears listeners
+            spine.skeleton.setToSetupPose(); // ✅ Reset bones/slots to initial frame
+            spine.update(0);
+        }
+        else {
+            for (let i = 0; i < container.list.length; i++) {
+                let child = container.list[i];
+                if (child instanceof _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer) {
+                    this.stopAllSpineAnims(child);
+                }
+            }
+        }
     }
     getAllStateNames() {
         return this.list.map((child) => child.name);
@@ -258244,29 +258655,44 @@ __webpack_require__.r(__webpack_exports__);
 /**
  * ZTextInput — Phaser equivalent of the PIXI ZTextInput.
  *
- * Renders an HTML <input> element positioned over the Phaser canvas using
- * Phaser.GameObjects.DOMElement.  This mirrors the behaviour of the PIXI
- * text-input library which also uses a real DOM input.
- *
- * Styling is applied from the same TextInputObj config used by the PIXI
- * version so that the same scene JSON works for both engines.
+ * Appends a real HTML <input> to document.body and tracks the container's
+ * world transform each frame (via the scene's prerender event) to position
+ * the element correctly over the Phaser canvas — mirroring exactly how the
+ * PIXI text-input library works.
  */
 class ZTextInput extends _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer {
-    domElement = null;
     inputElement = null;
     props;
     _text = "";
+    _scene;
+    _preRenderHandler = null;
+    // Local position from JSON — used by ZContainer.setOrigin() to apply parent pivot.
+    _baseX;
+    _baseY;
     constructor(scene, data) {
         super(scene, data.x ?? 0, data.y ?? 0);
+        this._baseX = data.x ?? 0;
+        this._baseY = data.y ?? 0;
+        this._scene = scene;
         this.props = data.props;
         this._text = data.text || "";
-        this.createInput(scene, data);
+        this._createInput(scene, data);
     }
-    createInput(scene, data) {
+    _createInput(scene, data) {
         const input = document.createElement("input");
         input.type = "text";
         input.value = this._text;
-        // Apply styles from props.input
+        // Fixed layout styles — the DOM element is positioned absolutely and
+        // moved each frame via a CSS matrix transform (same as PIXI version).
+        input.style.position = "fixed";
+        input.style.top = "0px";
+        input.style.left = "0px";
+        input.style.transformOrigin = "0 0";
+        input.style.background = "none";
+        input.style.border = "none";
+        input.style.outline = "none";
+        input.style.boxSizing = "border-box";
+        // Apply text / font styles from props.input
         const inp = this.props?.input;
         if (inp) {
             if (inp.fontFamily)
@@ -258290,64 +258716,113 @@ class ZTextInput extends _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer {
             if (inp.lineHeight)
                 input.style.lineHeight = inp.lineHeight;
         }
-        // Apply default box styles
-        const box = this.props?.box?.default;
-        if (box) {
-            if (box.fill !== undefined) {
-                input.style.backgroundColor = "#" + box.fill.toString(16).padStart(6, "0");
-            }
-            if (box.rounded !== undefined) {
-                input.style.borderRadius = box.rounded + "px";
-            }
-            if (box.stroke) {
-                const stroke = box.stroke;
-                const strokeColor = stroke.color !== undefined ? "#" + stroke.color.toString(16).padStart(6, "0") : "#000000";
-                const strokeWidth = stroke.width !== undefined ? stroke.width : 1;
-                const strokeAlpha = stroke.alpha !== undefined ? stroke.alpha : 1;
-                input.style.border = `${strokeWidth}px solid ${strokeColor}`;
-                input.style.opacity = String(strokeAlpha);
-            }
-        }
-        input.style.outline = "none";
-        input.style.boxSizing = "border-box";
-        // Listen for focus/blur to apply focused/disabled box styles
+        // Apply box styles from props.box.default
+        this._applyBoxStyle(input, this.props?.box?.default);
+        // Focus / blur swap box styles
         input.addEventListener("focus", () => {
-            const focused = this.props?.box?.focused;
-            if (focused?.fill !== undefined) {
-                input.style.backgroundColor = "#" + focused.fill.toString(16).padStart(6, "0");
-            }
+            this._applyBoxStyle(input, this.props?.box?.focused);
         });
         input.addEventListener("blur", () => {
-            const def = this.props?.box?.default;
-            if (def?.fill !== undefined) {
-                input.style.backgroundColor = "#" + def.fill.toString(16).padStart(6, "0");
-            }
+            this._applyBoxStyle(input, this.props?.box?.default);
         });
         input.addEventListener("input", () => {
             this._text = input.value;
         });
-        try {
-            this.domElement = scene.add.dom(0, 0, input);
-            this.add(this.domElement);
-            this.inputElement = input;
+        document.body.appendChild(input);
+        this.inputElement = input;
+        // Update the DOM position every frame before Phaser renders
+        this._preRenderHandler = () => this._updateDOMPosition();
+        scene.sys.events.on("prerender", this._preRenderHandler);
+    }
+    _applyBoxStyle(input, box) {
+        if (!box)
+            return;
+        if (box.fill !== undefined) {
+            input.style.backgroundColor = "#" + box.fill.toString(16).padStart(6, "0");
         }
-        catch (e) {
-            // DOM container not enabled in Phaser game config (dom.createContainer: true).
-            // Fall back to a plain Text object so the scene still loads.
-            console.warn(`ZTextInput: DOM support not available (add 'dom: { createContainer: true }' to your Phaser game config). ` +
-                `Rendering "${data.name}" as a plain text label instead.`);
-            const inp = this.props?.input;
-            const colorStr = inp?.color
-                ? (typeof inp.color === "number" ? "#" + inp.color.toString(16).padStart(6, "0") : inp.color)
-                : "#ffffff";
-            const fallback = scene.add.text(0, 0, this._text, {
-                fontFamily: inp?.fontFamily ?? "Arial",
-                fontSize: inp?.fontSize ?? "16px",
-                color: colorStr,
-            });
-            fallback.setName(data.name);
-            this.add(fallback);
+        if (box.rounded !== undefined) {
+            input.style.borderRadius = box.rounded + "px";
         }
+        if (box.stroke) {
+            const stroke = box.stroke;
+            const strokeColor = stroke.color !== undefined
+                ? "#" + stroke.color.toString(16).padStart(6, "0")
+                : "#000000";
+            const strokeWidth = stroke.width !== undefined ? stroke.width : 1;
+            input.style.border = `${strokeWidth}px solid ${strokeColor}`;
+        }
+        else {
+            input.style.border = "none";
+        }
+    }
+    /**
+     * Uses Phaser's getWorldTransformMatrix() — which is correct once setOrigin()
+     * places ZTextInput at (_baseX - parentPivotX, _baseY - parentPivotY) in Phaser
+     * space — so scroll offsets applied to parent containers are picked up automatically.
+     * Also applies a CSS clip-path from the nearest ZScroll ancestor mask rect.
+     */
+    _updateDOMPosition() {
+        if (!this.inputElement)
+            return;
+        const canvas = this._scene.sys.game.canvas;
+        const canvasRect = canvas.getBoundingClientRect();
+        const renderer = this._scene.sys.game.renderer;
+        const cssScaleX = canvasRect.width / renderer.width;
+        const cssScaleY = canvasRect.height / renderer.height;
+        // Phaser's world transform — correct because setOrigin() now adjusts our x/y.
+        const wm = this.getWorldTransformMatrix();
+        const a = wm.a * cssScaleX;
+        const b = wm.b * cssScaleY;
+        const c = wm.c * cssScaleX;
+        const d = wm.d * cssScaleY;
+        const tx = wm.tx * cssScaleX + canvasRect.left;
+        const ty = wm.ty * cssScaleY + canvasRect.top;
+        this.inputElement.style.transform = `matrix(${a},${b},${c},${d},${tx},${ty})`;
+        this.inputElement.style.opacity = String(this.alpha);
+        this.inputElement.style.display = this.visible ? "block" : "none";
+        // ── CSS clip-path to honour ZScroll geometry masks ──────────────────
+        const clip = this._findAncestorClip();
+        if (clip) {
+            const cl = clip.tl.x * cssScaleX + canvasRect.left;
+            const ct = clip.tl.y * cssScaleY + canvasRect.top;
+            const cr = clip.br.x * cssScaleX + canvasRect.left;
+            const cb = clip.br.y * cssScaleY + canvasRect.top;
+            const ew = this.inputElement.offsetWidth || 1;
+            const eh = this.inputElement.offsetHeight || 1;
+            const sa = Math.abs(a) || 1;
+            const sd = Math.abs(d) || 1;
+            // Convert viewport clip rect → element-local CSS px for clip-path: inset()
+            const insetTop = Math.max(0, Math.min(eh, (ct - ty) / sd));
+            const insetBottom = Math.max(0, Math.min(eh, eh - (cb - ty) / sd));
+            const insetLeft = Math.max(0, Math.min(ew, (cl - tx) / sa));
+            const insetRight = Math.max(0, Math.min(ew, ew - (cr - tx) / sa));
+            this.inputElement.style.clipPath =
+                `inset(${insetTop}px ${insetRight}px ${insetBottom}px ${insetLeft}px)`;
+        }
+        else {
+            this.inputElement.style.clipPath = "";
+        }
+    }
+    /** Walk up the parent chain to find the nearest ZScroll ancestor's clip rect (world space). */
+    _findAncestorClip() {
+        let node = this.parentContainer;
+        while (node) {
+            if (node._clipWorld)
+                return node._clipWorld;
+            node = node.parentContainer;
+        }
+        return null;
+    }
+    destroy(fromScene) {
+        if (this._preRenderHandler) {
+            this._scene.sys.events.off("prerender", this._preRenderHandler);
+            this._preRenderHandler = null;
+        }
+        if (this.inputElement && this.inputElement.parentNode) {
+            this.inputElement.parentNode.removeChild(this.inputElement);
+            this.inputElement = null;
+        }
+        super.destroy(fromScene);
     }
     /** Get the current text value. */
     getText() {
@@ -258373,9 +258848,7 @@ class ZTextInput extends _ZContainer__WEBPACK_IMPORTED_MODULE_0__.ZContainer {
         if (this.inputElement) {
             this.inputElement.disabled = disabled;
             const style = disabled ? this.props?.box?.disabled : this.props?.box?.default;
-            if (style?.fill !== undefined) {
-                this.inputElement.style.backgroundColor = "#" + style.fill.toString(16).padStart(6, "0");
-            }
+            this._applyBoxStyle(this.inputElement, style);
         }
     }
     getType() {
@@ -258428,6 +258901,7 @@ class ZTimeline extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
     _frames;
     currentFrame = 0;
     looping = true;
+    playOnStart = true;
     cuePoints = {};
     func;
     constructor(scene, x = 0, y = 0, children) {
@@ -258436,6 +258910,17 @@ class ZTimeline extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
         this._frames;
         this.currentFrame = 0;
         this.looping = true;
+    }
+    setInstanceData(data, orientation) {
+        super.setInstanceData(data, orientation);
+        this.looping = data.looping ?? false;
+        this.playOnStart = true; //we want animations to play by default unless explicitly told not to
+        if (data.playOnStart == false) {
+            this.playOnStart = false;
+        }
+        if (this.playOnStart) {
+            this.gotoAndPlay(0);
+        }
     }
     setCuePoints(cuePoints) {
         this.cuePoints = cuePoints;
@@ -258508,6 +258993,23 @@ class ZTimeline extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
             }
         }
     }
+    // Override setOrigin so that a resize doesn't reset children back to their
+    // authored initial positions. When this timeline has frame data, re-apply the
+    // current animation frame instead — gotoAndStop reads the already-updated
+    // currentTransform.pivotX/Y, so pivot offsets remain correct for the new size.
+    setOrigin() {
+        if (this._frames != null) {
+            this.gotoAndStop(this.currentFrame);
+        }
+        else {
+            super.setOrigin();
+        }
+    }
+    destroy() {
+        this.stop();
+        _ZUpdatables__WEBPACK_IMPORTED_MODULE_2__.ZUpdatables.removeUpdateAble(this);
+        super.destroy();
+    }
     //this code goes over all the child timlines and set the transform of the child at the current frame
     gotoAndStop(frameNum) {
         this.currentFrame = frameNum;
@@ -258531,24 +259033,53 @@ class ZTimeline extends _ZContainer__WEBPACK_IMPORTED_MODULE_1__.ZContainer {
                         }
                         if (frame.scaleX !== undefined) {
                             child.scaleX = frame.scaleX;
+                            if (child.currentTransform)
+                                child.currentTransform.scaleX = frame.scaleX;
                         }
                         if (frame.scaleY !== undefined) {
                             child.scaleY = frame.scaleY;
+                            if (child.currentTransform)
+                                child.currentTransform.scaleY = frame.scaleY;
                         }
                         // frame.x/y are in the parent's pivot-space (same as PIXI data).
                         // Phaser simulates pivot by offsetting children, so subtract this
                         // timeline's pivot to get the Phaser container's actual local position.
+                        // Also store the logical position in currentTransform so that a window
+                        // resize (which calls applyTransform on children from resizeMap) re-applies
+                        // the animated value rather than reverting to the design-time position.
+                        // This mirrors PIXI's ZContainer where the `set x` setter keeps
+                        // currentTransform.x in sync automatically.
                         if (frame.x !== undefined) {
                             child.x = frame.x - myPivotX;
+                            if (child.currentTransform)
+                                child.currentTransform.x = frame.x;
                         }
                         if (frame.y !== undefined) {
                             child.y = frame.y - myPivotY;
+                            if (child.currentTransform)
+                                child.currentTransform.y = frame.y;
                         }
                         if (frame.alpha !== undefined) {
                             child.alpha = frame.alpha;
+                            if (child.currentTransform)
+                                child.currentTransform.alpha = frame.alpha;
                         }
                         if (frame.rotation !== undefined) {
                             child.rotation = frame.rotation;
+                            if (child.currentTransform)
+                                child.currentTransform.rotation = frame.rotation;
+                        }
+                        // Apply Flash-style skew using the raw Flash skewY / skewX values.
+                        // The ZContainer localTransform patch converts these to the correct matrix.
+                        if (frame.skewY !== undefined) {
+                            child._flashSkewY = frame.skewY;
+                            if (child.currentTransform)
+                                child.currentTransform.skewY = frame.skewY;
+                        }
+                        if (frame.skewX !== undefined) {
+                            child._flashSkewX = frame.skewX;
+                            if (child.currentTransform)
+                                child.currentTransform.skewX = frame.skewX;
                         }
                         // Re-apply pivot simulation for ZContainer children so their
                         // own children are repositioned when pivot changes.

@@ -5246,7 +5246,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "asset",
@@ -5329,7 +5330,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -5371,7 +5373,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -5413,7 +5416,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -5455,7 +5459,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -5497,7 +5502,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",
@@ -5798,7 +5804,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",
@@ -6734,7 +6741,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",
@@ -7576,7 +7584,8 @@
             "pivotY": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",
@@ -8464,7 +8473,9 @@
             "alpha": 1,
             "pivotY": 0,
             "skewY": 0
-          }
+          },
+          "looping": true,
+          "playOnStart": false
         }
       ],
       "type": "animation",

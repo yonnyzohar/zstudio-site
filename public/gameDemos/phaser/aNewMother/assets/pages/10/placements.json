@@ -3554,7 +3554,8 @@
             "skewX": 0,
             "x": 257
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3596,7 +3597,8 @@
             "skewX": 0,
             "x": 392
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3638,7 +3640,8 @@
             "skewX": 0,
             "x": 189
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3680,7 +3683,8 @@
             "skewX": 0,
             "x": 768
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3722,7 +3726,8 @@
             "skewX": 0,
             "x": 135
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3764,7 +3769,8 @@
             "skewX": 0,
             "x": 177
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3806,7 +3812,8 @@
             "skewX": 0,
             "x": 319
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",
@@ -3919,7 +3926,8 @@
             "skewX": 0,
             "x": -3
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",
@@ -4297,7 +4305,8 @@
             "skewX": 0,
             "x": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",
@@ -4516,7 +4525,8 @@
             "skewX": 0,
             "x": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",
@@ -5324,7 +5334,8 @@
             "skewX": 0,
             "x": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",

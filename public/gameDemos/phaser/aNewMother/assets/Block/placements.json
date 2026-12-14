@@ -850,7 +850,8 @@
             "skewX": 0,
             "skewY": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "asset",

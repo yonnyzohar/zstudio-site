@@ -1800,7 +1800,8 @@
             "x": 86,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -1842,7 +1843,8 @@
             "x": 50,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -1884,7 +1886,8 @@
             "x": 107,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -1926,7 +1929,8 @@
             "x": 449,
             "pivotX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "asset",

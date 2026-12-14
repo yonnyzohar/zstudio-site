@@ -3426,7 +3426,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3468,7 +3469,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3510,7 +3512,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3552,7 +3555,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3594,7 +3598,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         },
         {
           "type": "animation",
@@ -3636,7 +3641,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "asset",
@@ -4309,7 +4315,8 @@
             "isAnchored": false,
             "skewX": 0
           },
-          "playOnStart": true
+          "playOnStart": true,
+          "looping": true
         }
       ],
       "type": "animation",

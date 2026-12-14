@@ -1876,7 +1876,8 @@
           "x": 662,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "asset",
@@ -1959,7 +1960,8 @@
           "x": 329,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2001,7 +2003,8 @@
           "x": 521,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2043,7 +2046,8 @@
           "x": 414,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2085,7 +2089,8 @@
           "x": 477,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2127,7 +2132,8 @@
           "x": 628,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2169,7 +2175,8 @@
           "x": 619,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       },
       {
         "type": "animation",
@@ -2211,7 +2218,8 @@
           "x": 580,
           "skewY": 0
         },
-        "playOnStart": true
+        "playOnStart": true,
+        "looping": true
       }
     ],
     "type": "Container",
