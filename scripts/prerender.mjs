@@ -59,7 +59,6 @@ const ROUTES = [
   '/z-importer/guide/managing-scenes',
   '/z-importer/guide/ai-skills',
   '/z-importer/guide/troubleshooting',
-  '/swf-importer',
   '/tutorials',
   '/demos',
   '/terms',

@@ -22,7 +22,6 @@ import PrivacyPolicy from './PrivacyPolicy';
 
 import PaymentSuccess from './PaymentSuccess';
 import PaymentCancelled from './PaymentCancelled';
-import SwfImporter from './SwfImporter';
 import Pricing from './Pricing';
 import ReleaseNotes from './ReleaseNotes';
 import ReleaseNotePost from './ReleaseNotePost';
@@ -83,7 +82,6 @@ function App() {
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/payment-success" element={<PaymentSuccess />} />
               <Route path="/payment-cancelled" element={<PaymentCancelled />} />
-              <Route path="/swf-importer" element={<SwfImporter />} />
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/licensing" element={<Licensing />} />
               <Route path="/release-notes" element={<ReleaseNotes />} />

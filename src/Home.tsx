@@ -431,8 +431,7 @@ scene.load(loadPath, () => {
           {/* FLASH STRIP */}
           <section className="flash-strip">
             <p>
-              <strong>Coming from Flash or Adobe Animate?</strong> Drag a <code>.swf</code> into zStudio and keep working on it as an editable scene.{' '}
-              <Link to="/swf-importer">SWF importer</Link>
+              <strong>Coming from Flash or Adobe Animate?</strong> Drag a <code>.swf</code> into zStudio and keep working on it as an editable scene.
             </p>
           </section>
 
